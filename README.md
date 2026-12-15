@@ -2,7 +2,10 @@
 
 Sistema de chamados de suporte técnico — projeto final (Nível 14) da formação FullStack da Rocketseat, com a identidade visual **caucode_** 💛 (verde musgo + amarelo).
 
-**Deploy:** _backend e frontend serão publicados em breve — os links entram aqui._
+**Deploy:**
+
+- **Frontend:** https://helpdesk-red-rho.vercel.app
+- **API:** https://devchat.alwaysdata.net/helpdesk — health check em https://devchat.alwaysdata.net/helpdesk/health
 
 ## O que é
 
@@ -22,6 +25,15 @@ Chamados seguem o fluxo **Aberto → Em atendimento → Encerrado**, com transi�
 | Frontend | React · Vite · TypeScript · Tailwind CSS · React Router · Axios |
 | Testes | Jest · Supertest (36 testes) |
 | Infra | Docker · Docker Compose |
+| Deploy | alwaysdata (API + PostgreSQL) · Vercel (frontend) · GitHub Actions |
+
+## Deploy
+
+- **Frontend (Vercel):** https://helpdesk-red-rho.vercel.app — projeto com Root Directory `frontend` e `VITE_API_URL=https://devchat.alwaysdata.net/helpdesk`
+- **Backend (alwaysdata):** https://devchat.alwaysdata.net/helpdesk — PostgreSQL hospedado na alwaysdata, com migrations e seed aplicados a cada deploy
+- **Pipeline do backend:** GitHub Actions (`.github/workflows/deploy-alwaysdata.yml`) — build, migrations, seed e publicação a cada push na `main`
+
+Como a hospedagem entrega o caminho completo (`/helpdesk/...`), em produção a API é montada sob o prefixo `/helpdesk` pelo `backend/deploy-wrapper.cjs`. Localmente nada muda: `npm run dev` continua servindo na raiz.
 
 ## Como rodar
 
