@@ -1,0 +1,57 @@
+name: Deploy backend (alwaysdata)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'backend/**'
+      - '.github/workflows/deploy-alwaysdata.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Instalar dependências
+        run: npm ci --no-audit --no-fund
+      - name: Build
+        run: npm run build
+      - name: Migrations
+        run: npx prisma migrate deploy
+      - name: Seed (idempotente)
+        run: npm run seed
+      - name: Empacotar apenas produção
+        run: |
+          mkdir -p ../staging/uploads
+          cp package.json package-lock.json ../staging/
+          cd ../staging && npm ci --omit=dev --ignore-scripts --no-audit --no-fund && cd ../backend
+          cp -r node_modules/.prisma ../staging/node_modules/.prisma
+          cp -r dist deploy-wrapper.cjs ../staging/
+          tar -czf ../helpdesk-app.tar.gz -C ../staging .
+          ls -lh ../helpdesk-app.tar.gz
+      - name: Enviar para a alwaysdata e reiniciar
+        env:
+          SSHPASS: ${{ secrets.ALWAYSDATA_SSH_PASSWORD }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+          sshpass -e scp -o StrictHostKeyChecking=no ../helpdesk-app.tar.gz devchat@ssh-devchat.alwaysdata.net:~/helpdesk-app.tar.gz
+          sshpass -e ssh -o StrictHostKeyChecking=no devchat@ssh-devchat.alwaysdata.net "mkdir -p ~/helpdesk-app/uploads && tar -xzf ~/helpdesk-app.tar.gz -C ~/helpdesk-app && rm ~/helpdesk-app.tar.gz && (pkill -f deploy-wrapper.cjs || true)"
+      - name: Verificar health
+        run: |
+          for i in $(seq 1 25); do
+            if curl -fsS https://devchat.alwaysdata.net/helpdesk/health; then exit 0; fi
+            sleep 6
+          done
+          echo "Health check falhou"
+          exit 1
