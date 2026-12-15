@@ -30,7 +30,7 @@ jobs:
       - name: Migrations
         run: npx prisma migrate deploy
       - name: Seed (idempotente)
-        run: npm run seed
+        run: npm run prisma:seed
       - name: Empacotar apenas produção
         run: |
           mkdir -p ../staging/uploads
