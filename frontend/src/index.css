@@ -1,0 +1,41 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    font-size: 16px;
+  }
+
+  body {
+    @apply bg-fundo text-creme font-sans antialiased;
+    background-image:
+      radial-gradient(ellipse 60% 40% at 85% -10%, rgba(168, 198, 134, 0.12), transparent 60%),
+      radial-gradient(ellipse 50% 35% at -10% 110%, rgba(255, 201, 60, 0.06), transparent 60%);
+    background-attachment: fixed;
+    min-height: 100vh;
+  }
+
+  /* Foco visível sempre: contorno de 2px em amarelo (regra da marca caucode_) */
+  :focus-visible {
+    outline: 2px solid #ffc93c;
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: #ffc93c;
+    color: #1e2619;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
