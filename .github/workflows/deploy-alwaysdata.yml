@@ -46,7 +46,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
           sshpass -e scp -o StrictHostKeyChecking=no ../helpdesk-app.tar.gz devchat@ssh-devchat.alwaysdata.net:~/helpdesk-app.tar.gz
-          sshpass -e ssh -o StrictHostKeyChecking=no devchat@ssh-devchat.alwaysdata.net "mkdir -p ~/helpdesk-app/uploads && tar -xzf ~/helpdesk-app.tar.gz -C ~/helpdesk-app && rm ~/helpdesk-app.tar.gz && (pkill -f deploy-wrapper.cjs || true)"
+          sshpass -e ssh -o StrictHostKeyChecking=no devchat@ssh-devchat.alwaysdata.net "mkdir -p ~/helpdesk-app/uploads && tar -xzf ~/helpdesk-app.tar.gz -C ~/helpdesk-app && rm ~/helpdesk-app.tar.gz && (pkill -f '[h]elpdesk-app/deploy-wrapper.cjs' || true)"
       - name: Verificar health
         run: |
           for i in $(seq 1 25); do
