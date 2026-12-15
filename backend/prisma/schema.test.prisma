@@ -1,0 +1,76 @@
+// Schema de TESTES — SQLite (mesmos modelos do schema.prisma).
+// Usado apenas pela suíte Jest, para rodar sem um PostgreSQL disponível.
+// Os campos role/status são String validados na aplicação
+// (Zod + constantes em src/lib/constants.ts).
+
+generator client {
+  output   = "../node_modules/.prisma/client-test"
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  email        String   @unique
+  passwordHash String   @map("password_hash")
+  role         String   @default("customer") // "admin" | "technician" | "customer"
+  avatarUrl    String?  @map("avatar_url")
+  availability String? // horários de atendimento (só técnico)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  ticketsAsCustomer   Ticket[] @relation("TicketCustomer")
+  ticketsAsTechnician Ticket[] @relation("TicketTechnician")
+
+  @@map("users")
+}
+
+model Service {
+  id        String   @id @default(uuid())
+  name      String
+  price     Decimal
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tickets TicketService[]
+
+  @@map("services")
+}
+
+model Ticket {
+  id           String   @id @default(uuid())
+  title        String
+  description  String
+  status       String   @default("open") // "open" | "in_progress" | "closed"
+  total        Decimal  @default(0)
+  customerId   String   @map("customer_id")
+  technicianId String?  @map("technician_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  customer   User            @relation("TicketCustomer", fields: [customerId], references: [id])
+  technician User?           @relation("TicketTechnician", fields: [technicianId], references: [id], onDelete: SetNull)
+  services   TicketService[]
+
+  @@index([customerId])
+  @@index([technicianId, status])
+  @@index([status])
+  @@map("tickets")
+}
+
+model TicketService {
+  ticketId  String   @map("ticket_id")
+  serviceId String   @map("service_id")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  ticket  Ticket  @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id])
+
+  @@id([ticketId, serviceId])
+  @@map("ticket_services")
+}
